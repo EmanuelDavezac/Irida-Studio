@@ -9,7 +9,7 @@ import { formatPrice, cn } from '@/lib/utils'
 import IriEyebrow from '@/components/ui/IriEyebrow'
 import { ProductTile, type PlaceholderKind, type Tone } from '@/components/products/placeholders'
 
-const SHIPPING = 1500
+const SHIPPING = 2000
 
 type DeliveryMethod = 'envio' | 'retiro'
 type StepId = 'entrega' | 'datos' | 'direccion' | 'resumen'

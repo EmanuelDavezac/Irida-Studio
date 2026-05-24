@@ -216,33 +216,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── BANNER COLECCIÓN MARFIL ──────────────────────── */}
-      <section className="mx-5 mb-9 relative overflow-hidden bg-ir-ink text-ir-cream">
-        <div className="relative z-10 px-[22px] pt-9 pb-10">
-          <IriEyebrow color="#B8924C">Edición limitada</IriEyebrow>
-          <h2
-            className="font-serif m-0 mt-3 mb-3.5 text-ir-cream"
-            style={{ fontSize: 34, lineHeight: 1 }}
-          >
-            Colección<br />
-            <span className="italic text-ir-gold-light">Marfil</span>
-          </h2>
-          <p className="font-sans text-[13px] text-ir-cream/75 m-0 mb-[22px] max-w-[220px] leading-[1.45]">
-            14 piezas en papel marfil con detalles en dorado mate. Hechas a mano en pequeños lotes.
-          </p>
-          <Link
-            href="/tienda"
-            className="inline-flex items-center px-5 py-3.5 rounded-pill bg-ir-gold text-ir-cream text-[13px] font-medium tracking-[0.02em] hover:bg-ir-gold-light transition-colors"
-          >
-            Explorar colección →
-          </Link>
-        </div>
-        {/* Decorative floating agenda */}
-        <div className="absolute right-[-50px] bottom-[-30px] w-[200px] h-[200px] opacity-30 pointer-events-none">
-          <Agenda tone="ink" />
-        </div>
-      </section>
-
     </div>
   )
 }

@@ -55,7 +55,7 @@ export default function Footer({ minimal = false }: FooterProps) {
                 className={`flex items-center gap-1.5 ${minimal ? 'text-ir-ink' : 'text-ir-cream/70 hover:text-ir-cream transition-colors'}`}
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
-                  <path d="M6 0a6 6 0 0 0-5.2 9L0 12l3.1-.8A6 6 0 1 0 6 0Zm3.4 8.5c-.2.4-1 .8-1.3.8-.4 0-.8.2-2.5-.6S2.7 6 2.5 5.7s-.4-1.1-.4-1.5c0-.4.2-.6.4-.8.2-.2.4-.2.5-.2h.4c.1 0 .3 0 .4.3l.5 1.2c0 .1.1.3 0 .4l-.2.3-.2.2c-.1.1 0 .3 0 .4 0 .1.4.7.9 1.2.6.4 1.1.6 1.3.6.1 0 .2 0 .3-.1l.4-.4c.1-.1.2-.1.4-.1.1 0 1 .5 1.1.6.2 0 .3.1.3.2.1.1.1.5 0 .8Z"/>
+                  <path d="M6 0a6 6 0 0 0-5.2 9L0 12l3.1-.8A6 6 0 1 0 6 0Zm3.4 8.5c-.2.4-1 .8-1.3.8-.4 0-.8.2-2.5-.6S2.7 6 2.5 5.7s-.4-1.1-.4-1.5c0-.4.2-.6.4-.8.2-.2.4-.2.5-.2h.4c.1 0 .3 0 .4.3l.5 1.2c0 .1.1.3 0 .4l-.2.3-.2.2c-.1.1 0 .3 0 .4 0 .1.4.7.9 1.2.6.4 1.1.6 1.3.6.1 0 .2 0 .3-.1l.4-.4c.1-.1.2-.1.4-.1.1 0 1 .5 1.1.6.2 0 .3.1.3.2.1.1.1.5 0 .8Z" />
                 </svg>
                 WhatsApp
               </a>
@@ -68,15 +68,15 @@ export default function Footer({ minimal = false }: FooterProps) {
                 className={`flex items-center gap-1.5 ${minimal ? 'text-ir-ink' : 'text-ir-cream/70 hover:text-ir-cream transition-colors'}`}
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1">
-                  <rect x="0.5" y="0.5" width="11" height="11" rx="2.5"/>
-                  <circle cx="6" cy="6" r="2.4"/>
-                  <circle cx="9.2" cy="2.8" r="0.5" fill="currentColor"/>
+                  <rect x="0.5" y="0.5" width="11" height="11" rx="2.5" />
+                  <circle cx="6" cy="6" r="2.4" />
+                  <circle cx="9.2" cy="2.8" r="0.5" fill="currentColor" />
                 </svg>
                 Instagram
               </a>
             </li>
             <li className={minimal ? 'text-ir-mute' : 'text-ir-cream/70'}>
-              hola@irida.com
+              gimerohrmann223@gmail.com
             </li>
           </ul>
         </div>
@@ -84,7 +84,7 @@ export default function Footer({ minimal = false }: FooterProps) {
 
       {!minimal && (
         <div className="mt-7 pt-5 border-t border-ir-cream/[0.12] text-[10px] text-ir-cream/40 tracking-[0.1em]">
-          © 2026 IRIDA · Diseñado en Buenos Aires
+          © 2026 IRIDA · Diseñado con amor
         </div>
       )}
     </footer>

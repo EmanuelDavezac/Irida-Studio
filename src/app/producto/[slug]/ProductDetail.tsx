@@ -49,6 +49,18 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [qty, setQty] = useState(1)
   const [tab, setTab] = useState<'detalle' | 'envío' | 'reseñas'>('detalle')
   const [added, setAdded] = useState(false)
+  const [reviewCount, setReviewCount] = useState(0)
+  const [reviewAvg, setReviewAvg] = useState(0)
+
+  useEffect(() => {
+    fetch(`/api/reviews?slug=${product.slug}`)
+      .then(r => r.json())
+      .then((data: { rating: number }[]) => {
+        if (!Array.isArray(data) || data.length === 0) return
+        setReviewCount(data.length)
+        setReviewAvg(Math.round(data.reduce((s, r) => s + r.rating, 0) / data.length))
+      })
+  }, [product.slug])
 
   const { addItem, openCart } = useCartStore()
 
@@ -203,10 +215,12 @@ export default function ProductDetail({ product }: { product: Product }) {
           </h1>
 
           {/* Stars */}
-          <div className="flex items-center gap-2 mt-2.5">
-            <Stars value={5} />
-            <span className="text-[11px] text-ir-mute font-sans">(48 reseñas)</span>
-          </div>
+          {reviewCount > 0 && (
+            <div className="flex items-center gap-2 mt-2.5">
+              <Stars value={reviewAvg} />
+              <span className="text-[11px] text-ir-mute font-sans">({reviewCount} reseña{reviewCount !== 1 ? 's' : ''})</span>
+            </div>
+          )}
 
           {/* Price */}
           <div className="flex items-baseline gap-3 mt-[18px]">
@@ -455,7 +469,7 @@ function TabContent({ tab, product }: { tab: string; product: Product }) {
           className="text-[13px] leading-[1.6]"
         >
           {[
-            { label: 'Envío local · Esperanza (24-48 hs)', price: 1500 },
+            { label: 'Envío local · Esperanza (24-48 hs)', price: 2000 },
             { label: 'Retiro en showroom',                  price: 0    },
           ].map((row, i, arr) => (
             <div
