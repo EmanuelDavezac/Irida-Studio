@@ -83,11 +83,13 @@ export default async function PedidosPage() {
                     day: '2-digit',
                     month: '2-digit',
                     year: 'numeric',
+                    timeZone: 'America/Argentina/Buenos_Aires',
                   })}
                   <br />
                   {order.createdAt.toLocaleTimeString('es-AR', {
                     hour: '2-digit',
                     minute: '2-digit',
+                    timeZone: 'America/Argentina/Buenos_Aires',
                   })}
                 </td>
                 <td className="px-4 py-3 text-xs text-muted-foreground">
