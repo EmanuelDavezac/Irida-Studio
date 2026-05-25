@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -39,6 +40,11 @@ export async function PUT(req: NextRequest, { params }: Params) {
     include: { variants: true },
   })
 
+  revalidatePath('/')
+  revalidatePath('/productos')
+  revalidatePath(`/producto/${product.slug}`)
+  revalidatePath('/admin')
+
   return NextResponse.json(product)
 }
 
@@ -49,6 +55,15 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
   }
 
   const { id } = await params
+  const product = await prisma.product.findUnique({ where: { id }, select: { slug: true } })
   await prisma.product.delete({ where: { id } })
+
+  if (product) {
+    revalidatePath('/')
+    revalidatePath('/productos')
+    revalidatePath(`/producto/${product.slug}`)
+    revalidatePath('/admin')
+  }
+
   return NextResponse.json({ ok: true })
 }

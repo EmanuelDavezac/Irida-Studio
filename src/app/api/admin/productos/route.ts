@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -54,6 +55,10 @@ export async function POST(req: NextRequest) {
     },
     include: { variants: true },
   })
+
+  revalidatePath('/')
+  revalidatePath('/productos')
+  revalidatePath('/admin')
 
   return NextResponse.json(product, { status: 201 })
 }
