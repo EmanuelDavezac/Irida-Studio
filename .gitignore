@@ -26,6 +26,8 @@ yarn-error.log*
 
 # Variables de entorno locales (¡Muy importante por seguridad!)
 .env*.local
-
+.env
+.env.*
+!.env.example
 # Vercel
 .vercel
