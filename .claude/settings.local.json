@@ -23,7 +23,15 @@
       "Bash(vercel env *)",
       "Bash(npm install)",
       "Bash(npm list *)",
-      "Bash(npm install *)"
+      "Bash(npm install *)",
+      "Bash(npx playwright *)",
+      "Bash(npm test *)",
+      "Bash(where k6 *)",
+      "Bash(Get-Command k6 *)",
+      "Bash(Select-Object -ExpandProperty Source)",
+      "PowerShell(& \"C:\\\\Program Files\\\\k6\\\\k6.exe\" run tests/stress/smoke.js)",
+      "PowerShell(& \"C:\\\\Program Files\\\\k6\\\\k6.exe\" run tests/stress/load.js)",
+      "PowerShell(& \"C:\\\\Program Files\\\\k6\\\\k6.exe\" run -e BASE_URL=https://irida-studio-rg38.vercel.app tests/stress/load.js 2>&1)"
     ]
   }
 }
