@@ -196,7 +196,7 @@ export default function CheckoutClient() {
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod | null>(null)
   const [customer, setCustomer] = useState({
     email: '', nombre: '', apellido: '',
-    telefono: '', dni: '', newsletter: true,
+    telefono: '', newsletter: true,
   })
   const [address, setAddress] = useState({
     calle: '', piso: '', cp: '', notas: '',
@@ -428,14 +428,7 @@ export default function CheckoutClient() {
                   />
                 </Field>
 
-                <Field label="DNI" htmlFor="dni">
-                  <input
-                    id="dni" name="dni" type="text"
-                    value={customer.dni} onChange={handleCustomer}
-                    placeholder="38 219 504"
-                    className={inputCls}
-                  />
-                </Field>
+
 
                 <label className="flex items-center gap-2.5 text-[12px] font-sans text-ir-ink-soft mt-1 cursor-pointer select-none">
                   <input

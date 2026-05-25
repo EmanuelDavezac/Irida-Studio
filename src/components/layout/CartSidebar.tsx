@@ -34,6 +34,9 @@ export default function CartSidebar() {
 
   const [coupon, setCoupon] = useState('')
   const [couponApplied, setCouponApplied] = useState(false)
+  const [couponData, setCouponData] = useState<{ type: string; value: number } | null>(null)
+  const [couponError, setCouponError] = useState('')
+  const [couponLoading, setCouponLoading] = useState(false)
 
   /* Lock body scroll when open */
   useEffect(() => {
@@ -42,12 +45,36 @@ export default function CartSidebar() {
   }, [isOpen])
 
   const subtotal  = items.reduce((s, i) => s + (i.variant?.price ?? i.product.price ?? 0) * i.quantity, 0)
-  const discount  = couponApplied ? Math.round(subtotal * 0.1) : 0
+  const discount  = couponApplied && couponData
+    ? couponData.type === 'PERCENT'
+      ? Math.round(subtotal * couponData.value / 100)
+      : Math.min(couponData.value, subtotal)
+    : 0
   const total     = subtotal - discount
   const itemCount = items.reduce((s, i) => s + i.quantity, 0)
 
-  function handleApplyCoupon() {
-    if (coupon.trim().length > 1) setCouponApplied(true)
+  async function handleApplyCoupon() {
+    if (coupon.trim().length < 2) return
+    setCouponLoading(true)
+    setCouponError('')
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: coupon.trim(), subtotal }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setCouponError(data.error ?? 'Cupón inválido')
+      } else {
+        setCouponData({ type: data.type, value: data.value })
+        setCouponApplied(true)
+      }
+    } catch {
+      setCouponError('Error al validar el cupón')
+    } finally {
+      setCouponLoading(false)
+    }
   }
 
   return (
@@ -230,17 +257,17 @@ export default function CartSidebar() {
                       />
                       <button
                         onClick={handleApplyCoupon}
-                        disabled={couponApplied || coupon.trim().length < 2}
+                        disabled={couponApplied || coupon.trim().length < 2 || couponLoading}
                         className={cn(
                           'px-4 py-2.5 rounded-pill border border-ir-line text-[13px] font-sans transition-colors',
                           'hover:bg-ir-paper disabled:opacity-40 disabled:cursor-not-allowed bg-transparent text-ir-ink'
                         )}
                       >
-                        Aplicar
+                        {couponLoading ? '…' : 'Aplicar'}
                       </button>
                     </div>
                     <AnimatePresence>
-                      {couponApplied && (
+                      {couponApplied && couponData && (
                         <motion.p
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
@@ -248,7 +275,20 @@ export default function CartSidebar() {
                           transition={{ duration: 0.15 }}
                           className="mt-2.5 text-[12px] font-serif italic text-ir-gold m-0"
                         >
-                          ✓ Cupón aplicado · 10% off
+                          ✓ Cupón aplicado ·{' '}
+                          {couponData.type === 'PERCENT' ? `${couponData.value}% off` : `− $${couponData.value}`}
+                        </motion.p>
+                      )}
+                      {couponError && (
+                        <motion.p
+                          key="err"
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.15 }}
+                          className="mt-2.5 text-[12px] font-sans text-red-500 m-0"
+                        >
+                          {couponError}
                         </motion.p>
                       )}
                     </AnimatePresence>
