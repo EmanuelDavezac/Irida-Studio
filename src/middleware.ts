@@ -1,17 +1,9 @@
-import { auth } from '@/auth'
-import { NextResponse } from 'next/server'
+import NextAuth from 'next-auth'
+import { authConfig } from '@/auth.config'
 
-export default auth((req) => {
-  const isAdmin = req.auth?.user?.role === 'ADMIN'
+export const { auth: middleware } = NextAuth(authConfig)
 
-  if (req.nextUrl.pathname.startsWith('/admin')) {
-    if (!isAdmin) {
-      return NextResponse.redirect(new URL('/login', req.url))
-    }
-  }
-
-  return NextResponse.next()
-})
+export default middleware
 
 export const config = {
   matcher: ['/admin/:path*'],
