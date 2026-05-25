@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import ConfirmDialog from '@/components/ui/ConfirmDialog'
 
 type Review = {
   id: string
@@ -29,6 +30,7 @@ function Stars({ value }: { value: number }) {
 export default function ResenasPage() {
   const [reviews, setReviews] = useState<Review[]>([])
   const [loading, setLoading] = useState(true)
+  const [confirmId, setConfirmId] = useState<string | null>(null)
 
   async function load() {
     setLoading(true)
@@ -55,6 +57,7 @@ export default function ResenasPage() {
       body: JSON.stringify({ id, approved: false }),
     })
     setReviews(prev => prev.filter(r => r.id !== id))
+    setConfirmId(null)
   }
 
   const pending  = reviews.filter(r => !r.approved)
@@ -97,7 +100,7 @@ export default function ResenasPage() {
                         Aprobar
                       </button>
                       <button
-                        onClick={() => reject(r.id)}
+                        onClick={() => setConfirmId(r.id)}
                         className="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-sans font-medium hover:bg-red-100 transition-colors"
                       >
                         Eliminar
@@ -130,7 +133,7 @@ export default function ResenasPage() {
                       <p className="font-sans text-sm text-muted-foreground line-clamp-3">{r.comment}</p>
                     </div>
                     <button
-                      onClick={() => reject(r.id)}
+                      onClick={() => setConfirmId(r.id)}
                       className="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-sans font-medium hover:bg-red-100 transition-colors shrink-0"
                     >
                       Eliminar
@@ -142,6 +145,14 @@ export default function ResenasPage() {
           )}
         </>
       )}
+      <ConfirmDialog
+        open={confirmId !== null}
+        title="¿Eliminar reseña?"
+        description="Esta acción no se puede deshacer."
+        confirmLabel="Sí, eliminar"
+        onConfirm={() => confirmId && reject(confirmId)}
+        onCancel={() => setConfirmId(null)}
+      />
     </div>
   )
 }
