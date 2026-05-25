@@ -18,6 +18,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const password = credentials?.password as string
         if (!email || !password) return null
 
+        console.log('[AUTH] email recibido:', JSON.stringify(email))
+        console.log('[AUTH] ADMIN_EMAIL env:', JSON.stringify(process.env.ADMIN_EMAIL?.toLowerCase().trim()))
+        console.log('[AUTH] pass match:', password === process.env.ADMIN_PASSWORD)
         if (
           email === process.env.ADMIN_EMAIL?.toLowerCase().trim() &&
           password === process.env.ADMIN_PASSWORD

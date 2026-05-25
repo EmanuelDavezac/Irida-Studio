@@ -7,6 +7,7 @@ export async function loginAction(
   email: string,
   password: string,
 ): Promise<{ error?: string; ok?: boolean }> {
+  console.log('[LOGIN ACTION] llamado con email:', email)
   try {
     await signIn('credentials', {
       email,

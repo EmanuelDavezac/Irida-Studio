@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { loginAction } from './actions'
+import { signIn } from 'next-auth/react'
 import { Button } from '@/components/ui/button'
 
 export default function LoginPage() {
@@ -14,14 +14,22 @@ export default function LoginPage() {
     setLoading(true)
     setError('')
 
-    const result = await loginAction(email.toLowerCase().trim(), password)
+    try {
+      const result = await signIn('credentials', {
+        email: email.toLowerCase().trim(),
+        password,
+        redirect: false,
+      })
 
-    if (result?.error) {
-      setError(result.error)
+      if (!result?.ok) {
+        setError('Email o contraseña incorrectos')
+        setLoading(false)
+      } else {
+        window.location.href = '/admin'
+      }
+    } catch (err) {
+      setError('Error de conexión: ' + String(err))
       setLoading(false)
-    } else if (result?.ok) {
-      // Hard navigate — avoids Next.js client-side router issues on mobile
-      window.location.href = '/admin'
     }
   }
 
