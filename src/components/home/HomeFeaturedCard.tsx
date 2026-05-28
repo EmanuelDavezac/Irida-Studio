@@ -38,6 +38,8 @@ export default function HomeFeaturedCard({
     emprendimiento: 'Emprendimiento',
     albumes:        'Álbumes',
     'a-pintar':     '¡A pintar!',
+    bitacora:       'Bitácora · Anotador',
+    'hola-mundo':   'Hola mundo',
   }[product.category] ?? product.category
 
   const Thumb = () =>
