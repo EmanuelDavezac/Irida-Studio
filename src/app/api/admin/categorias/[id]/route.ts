@@ -20,9 +20,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   }
 
   const { id } = await params
-  const { label } = await req.json()
+  const { label, image } = await req.json()
   if (!label) return NextResponse.json({ error: 'label requerido' }, { status: 400 })
 
-  const category = await prisma.category.update({ where: { id }, data: { label: label.trim() } })
+  const category = await prisma.category.update({
+    where: { id },
+    data: { label: label.trim(), ...(image !== undefined && { image: image || null }) },
+  })
   return NextResponse.json(category)
 }

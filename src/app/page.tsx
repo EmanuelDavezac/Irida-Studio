@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import { getFeaturedProducts } from '@/lib/products'
+import { prisma } from '@/lib/prisma'
 import IriEyebrow from '@/components/ui/IriEyebrow'
 import HomeFeaturedCard from '@/components/home/HomeFeaturedCard'
 import {
@@ -19,42 +21,49 @@ export const metadata: Metadata = {
 
 /* ── Static fallback when DB has no products ── */
 const PLACEHOLDER_PRODUCTS = [
-  { id: '1', slug: 'agenda-2026-crema',    name: 'Agenda 2026 · Crema',   price: 18900, category: 'agenditas',   featured: true, shortDescription: '', description: '', images: [], inStock: true, variants: [] },
-  { id: '2', slug: 'cuaderno-espiral-a5',  name: 'Cuaderno espiral A5',   price:  9800, category: 'albumes',     featured: true, shortDescription: '', description: '', images: [], inStock: true, variants: [] },
-  { id: '3', slug: 'pack-stickers-hello',  name: 'Pack stickers · Hello', price:  3200, category: 'stickers',   featured: true, shortDescription: '', description: '', images: [], inStock: true, variants: [] },
-  { id: '4', slug: 'llavero-personalizado',name: 'Llavero personalizado', price:  4500, category: 'llaveros',   featured: true, shortDescription: '', description: '', images: [], inStock: true, variants: [] },
+  { id: '1', slug: 'agenda-2026-crema', name: 'Agenda 2026 · Crema', price: 18900, category: 'agenditas', featured: true, shortDescription: '', description: '', images: [], inStock: true, variants: [] },
+  { id: '2', slug: 'cuaderno-espiral-a5', name: 'Cuaderno espiral A5', price: 9800, category: 'albumes', featured: true, shortDescription: '', description: '', images: [], inStock: true, variants: [] },
+  { id: '3', slug: 'pack-stickers-hello', name: 'Pack stickers · Hello', price: 3200, category: 'stickers', featured: true, shortDescription: '', description: '', images: [], inStock: true, variants: [] },
+  { id: '4', slug: 'llavero-personalizado', name: 'Llavero personalizado', price: 4500, category: 'llaveros', featured: true, shortDescription: '', description: '', images: [], inStock: true, variants: [] },
 ]
 
 const CATEGORIES: { label: string; slug: string; kind: PlaceholderKind; tone: Tone }[] = [
-  { label: 'Agendas',  slug: 'agenditas', kind: 'agenda',   tone: 'beige' },
-  { label: 'Stickers', slug: 'stickers',  kind: 'stickers', tone: 'cream' },
-  { label: 'Toppers',  slug: 'cumpleanos',kind: 'topper',   tone: 'paper' },
-  { label: 'Tags',     slug: 'emprendimiento', kind: 'tag', tone: 'sage'  },
+  { label: 'Agendas', slug: 'agenditas', kind: 'agenda', tone: 'beige' },
+  { label: 'Stickers', slug: 'stickers', kind: 'stickers', tone: 'cream' },
+  { label: 'Toppers', slug: 'cumpleanos', kind: 'topper', tone: 'paper' },
+  { label: 'Tags', slug: 'emprendimiento', kind: 'tag', tone: 'sage' },
 ]
 
 /* Map product category → placeholder illustration */
 const kindMap: Record<string, PlaceholderKind> = {
-  agenditas:      'agenda',
-  stickers:       'stickers',
-  llaveros:       'keychain',
-  fotitos:        'fotitos',
-  cumpleanos:     'topper',
-  albumes:        'cuaderno',
+  agenditas: 'agenda',
+  stickers: 'stickers',
+  llaveros: 'keychain',
+  fotitos: 'fotitos',
+  cumpleanos: 'topper',
+  albumes: 'cuaderno',
   emprendimiento: 'tag',
-  'a-pintar':     'notebook',
+  'a-pintar': 'notebook',
 }
 const toneMap: Record<string, Tone> = {
   agenditas: 'beige',
-  stickers:  'cream',
-  llaveros:  'paper',
-  fotitos:   'beige',
-  cumpleanos:'paper',
-  albumes:   'sage',
+  stickers: 'cream',
+  llaveros: 'paper',
+  fotitos: 'beige',
+  cumpleanos: 'paper',
+  albumes: 'sage',
 }
+
+const CATEGORY_SLUGS = ['agenditas', 'stickers', 'cumpleanos', 'emprendimiento']
 
 export default async function HomePage() {
   let featured = await getFeaturedProducts().catch(() => [])
   const usingPlaceholders = featured.length === 0
+
+  const dbCategories = await prisma.category
+    .findMany({ where: { slug: { in: CATEGORY_SLUGS } } })
+    .catch(() => [])
+  const categoryImageMap = Object.fromEntries(dbCategories.map((c) => [c.slug, c.image ?? null]))
   if (usingPlaceholders) {
     featured = PLACEHOLDER_PRODUCTS as typeof featured
   }
@@ -92,7 +101,7 @@ export default async function HomePage() {
             </h1>
             <div className="flex justify-between items-end mt-6">
               <p className="m-0 text-[12px] font-sans opacity-85 max-w-[200px] leading-[1.4]">
-                Papelería pensada en cada doblez. Pequeños lotes, papel marfil, dorado mate.
+                Pequeños detalles, grandes diseños.
               </p>
               <Link href="/tienda" aria-label="Explorar tienda">
                 <span className="font-serif italic text-[24px]">→</span>
@@ -109,9 +118,9 @@ export default async function HomePage() {
           className="font-serif italic font-normal text-ir-ink mt-3.5"
           style={{ fontSize: 22, lineHeight: 1.35 }}
         >
-          Hacemos pocas piezas, despacio.<br />
-          Cada una pensada para acompañarte<br />
-          una temporada entera.
+          El diseño no es solo estética, es la manera en que una idea cobra vida.<br />
+          Cada textura, color y detalle en la papelería cuenta una historia<br />
+          y transforma algo simple en algo memorable.
         </p>
       </section>
 
@@ -189,13 +198,14 @@ export default async function HomePage() {
 
         <div className="grid grid-cols-2 gap-3.5">
           {CATEGORIES.map((cat) => {
+            const image = categoryImageMap[cat.slug] ?? null
             const Illustration = ((): React.ReactNode => {
               switch (cat.kind) {
-                case 'agenda':   return <Agenda    tone={cat.tone} />
-                case 'stickers': return <Stickers  tone={cat.tone} />
-                case 'topper':   return <Topper    tone={cat.tone} />
-                case 'tag':      return <Tag       tone={cat.tone} />
-                default:         return <Agenda    tone={cat.tone} />
+                case 'agenda': return <Agenda tone={cat.tone} />
+                case 'stickers': return <Stickers tone={cat.tone} />
+                case 'topper': return <Topper tone={cat.tone} />
+                case 'tag': return <Tag tone={cat.tone} />
+                default: return <Agenda tone={cat.tone} />
               }
             })()
 
@@ -206,7 +216,11 @@ export default async function HomePage() {
                 className="relative overflow-hidden block"
                 style={{ aspectRatio: '1 / 1.15' }}
               >
-                {Illustration}
+                {image ? (
+                  <Image src={image} alt={cat.label} fill className="object-cover" sizes="(max-width: 768px) 50vw, 25vw" />
+                ) : (
+                  Illustration
+                )}
                 <div className="absolute left-3 bottom-3 bg-ir-cream/94 px-2.5 py-1.5">
                   <span className="font-serif italic text-[15px]">{cat.label}</span>
                 </div>

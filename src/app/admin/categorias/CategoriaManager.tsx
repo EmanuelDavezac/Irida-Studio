@@ -1,14 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Trash2, Plus, Pencil, Check, X } from 'lucide-react'
+import { Trash2, Plus, Pencil, Check, X, ImagePlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import Image from 'next/image'
 
 interface Category {
   id: string
   slug: string
   label: string
+  image?: string | null
 }
 
 export default function CategoriaManager({ initial }: { initial: Category[] }) {
@@ -20,6 +22,8 @@ export default function CategoriaManager({ initial }: { initial: Category[] }) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editLabel, setEditLabel] = useState('')
   const [error, setError] = useState('')
+  const [uploadingId, setUploadingId] = useState<string | null>(null)
+  const fileRefs = useRef<Record<string, HTMLInputElement | null>>({})
 
   async function handleAdd() {
     if (!newSlug.trim() || !newLabel.trim()) {
@@ -67,6 +71,47 @@ export default function CategoriaManager({ initial }: { initial: Category[] }) {
     router.refresh()
   }
 
+  async function handleImageUpload(id: string, file: File) {
+    setUploadingId(id)
+    const fd = new FormData()
+    fd.append('file', file)
+    const res = await fetch('/api/upload', { method: 'POST', body: fd })
+    const data = await res.json() as { url?: string; error?: string }
+    if (!res.ok || !data.url) {
+      setError(`Error subiendo imagen: ${data.error ?? `HTTP ${res.status}`}`)
+      setUploadingId(null)
+      return
+    }
+    const patchRes = await fetch(`/api/admin/categorias/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label: categories.find((c) => c.id === id)!.label, image: data.url }),
+    })
+    if (patchRes.ok) {
+      const updated = await patchRes.json()
+      setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)))
+      router.refresh()
+    }
+    setUploadingId(null)
+    const ref = fileRefs.current[id]
+    if (ref) ref.value = ''
+  }
+
+  async function handleRemoveImage(id: string) {
+    const cat = categories.find((c) => c.id === id)
+    if (!cat) return
+    const res = await fetch(`/api/admin/categorias/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label: cat.label, image: '' }),
+    })
+    if (res.ok) {
+      const updated = await res.json()
+      setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)))
+      router.refresh()
+    }
+  }
+
   return (
     <div className="max-w-lg space-y-6">
       {/* List */}
@@ -78,42 +123,86 @@ export default function CategoriaManager({ initial }: { initial: Category[] }) {
         ) : (
           <ul className="divide-y divide-border">
             {categories.map((cat) => (
-              <li key={cat.id} className="flex items-center gap-3 px-4 py-3 bg-background">
-                {editingId === cat.id ? (
-                  <>
-                    <input
-                      value={editLabel}
-                      onChange={(e) => setEditLabel(e.target.value)}
-                      autoFocus
-                      className="flex-1 border border-border rounded-lg px-2 py-1 text-sm bg-background focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
-                    <button onClick={() => handleEdit(cat.id)} className="text-green-600 hover:text-green-700">
-                      <Check className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => setEditingId(null)} className="text-muted-foreground hover:text-foreground">
-                      <X className="h-4 w-4" />
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex-1">
-                      <span className="font-sans text-sm text-foreground">{cat.label}</span>
-                      <span className="font-sans text-xs text-muted-foreground ml-2">({cat.slug})</span>
+              <li key={cat.id} className="px-4 py-3 bg-background space-y-2">
+                <div className="flex items-center gap-3">
+                  {editingId === cat.id ? (
+                    <>
+                      <input
+                        value={editLabel}
+                        onChange={(e) => setEditLabel(e.target.value)}
+                        autoFocus
+                        className="flex-1 border border-border rounded-lg px-2 py-1 text-sm bg-background focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+                      <button onClick={() => handleEdit(cat.id)} className="text-green-600 hover:text-green-700">
+                        <Check className="h-4 w-4" />
+                      </button>
+                      <button onClick={() => setEditingId(null)} className="text-muted-foreground hover:text-foreground">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex-1">
+                        <span className="font-sans text-sm text-foreground">{cat.label}</span>
+                        <span className="font-sans text-xs text-muted-foreground ml-2">({cat.slug})</span>
+                      </div>
+                      <button
+                        onClick={() => { setEditingId(cat.id); setEditLabel(cat.label) }}
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(cat.id)}
+                        className="text-muted-foreground hover:text-red-500 transition-colors"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {/* Image row */}
+                <div className="flex items-center gap-3">
+                  {cat.image ? (
+                    <div className="relative h-14 w-14 rounded overflow-hidden border border-border flex-shrink-0">
+                      <Image src={cat.image} alt={cat.label} fill className="object-cover" sizes="56px" />
+                      <button
+                        onClick={() => handleRemoveImage(cat.id)}
+                        className="absolute top-0.5 right-0.5 bg-black/60 text-white rounded-full p-0.5 hover:bg-red-600 transition-colors"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => { setEditingId(cat.id); setEditLabel(cat.label) }}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
+                  ) : (
+                    <div className="h-14 w-14 rounded border border-dashed border-border bg-muted flex items-center justify-center flex-shrink-0">
+                      <ImagePlus className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      ref={(el) => { fileRefs.current[cat.id] = el }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0]
+                        if (file) handleImageUpload(cat.id, file)
+                      }}
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={uploadingId === cat.id}
+                      onClick={() => fileRefs.current[cat.id]?.click()}
                     >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(cat.id)}
-                      className="text-muted-foreground hover:text-red-500 transition-colors"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </>
-                )}
+                      {uploadingId === cat.id ? 'Subiendo...' : cat.image ? 'Cambiar foto' : 'Subir foto'}
+                    </Button>
+                    <p className="font-sans text-[11px] text-muted-foreground mt-1">
+                      Foto principal en "Para cada pequeño ritual"
+                    </p>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>

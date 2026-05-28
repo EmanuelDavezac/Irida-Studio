@@ -14,7 +14,7 @@ export default function Footer({ minimal = false }: FooterProps) {
         <div className="flex flex-col gap-4 mb-7">
           <IriLogo size={28} color="#FBF7F0" />
           <p className="font-serif italic text-[18px] leading-snug text-ir-cream/90 max-w-[240px]">
-            Diseño que inspira, hecho para guardar.
+            Tus diseños echos realidad.
           </p>
         </div>
       )}

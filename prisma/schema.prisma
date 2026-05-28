@@ -51,6 +51,7 @@ model Category {
   id        String   @id @default(cuid())
   slug      String   @unique
   label     String
+  image     String?
   createdAt DateTime @default(now())
 }
 
