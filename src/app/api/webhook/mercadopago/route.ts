@@ -171,7 +171,8 @@ async function sendConfirmationEmail(order: {
   // ── Notificación al admin ─────────────────────────────────
   const adminEmail = process.env.ADMIN_NOTIFY_EMAIL
   if (adminEmail) {
-    const adminUrl = 'https://irida-studio-rg38.vercel.app/admin/pedidos'
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
+    const adminUrl = `${baseUrl}/admin/pedidos`
 
     const itemLines = order.OrderItem.map(
       (i) => `<tr>
@@ -299,7 +300,7 @@ export async function POST(req: NextRequest) {
 
     const existing = await prisma.order.findUnique({ where: { id: orderId } })
     if (!existing) {
-      console.error('[Webhook] Order not found in DB:', orderId)
+      console.error('[Webhook] Order not found in DB for external_reference:', orderId)
       return NextResponse.json({ ok: true }, { status: 200 })
     }
 
