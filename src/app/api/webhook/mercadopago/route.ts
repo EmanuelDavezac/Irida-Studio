@@ -171,7 +171,8 @@ async function sendConfirmationEmail(order: {
   // ── Notificación al admin ─────────────────────────────────
   const adminEmail = process.env.ADMIN_NOTIFY_EMAIL
   if (adminEmail) {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL 
+      ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
     const adminUrl = `${baseUrl}/admin/pedidos`
 
     const itemLines = order.OrderItem.map(
@@ -257,12 +258,14 @@ export async function POST(req: NextRequest) {
     url.searchParams.get('data.id') ??
     url.searchParams.get('id')
 
-  console.log('[Webhook] Received', {
+  console.log('[Webhook] Received Full Info:', {
     eventType,
     paymentId: String(paymentId),
     action: body.action,
     hasSignature: !!req.headers.get('x-signature'),
     query: url.search,
+    body: JSON.stringify(body),
+    headers: Object.fromEntries(req.headers.entries())
   })
 
   if (eventType !== 'payment') {
@@ -331,6 +334,10 @@ export async function POST(req: NextRequest) {
     }
   } catch (err) {
     console.error('[Webhook] Processing error:', err)
+    if (err instanceof Error) {
+      console.error('[Webhook] Error message:', err.message)
+      console.error('[Webhook] Error stack:', err.stack)
+    }
   }
 
   return NextResponse.json({ ok: true }, { status: 200 })
