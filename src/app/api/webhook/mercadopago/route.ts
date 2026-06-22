@@ -265,7 +265,8 @@ export async function POST(req: NextRequest) {
     hasSignature: !!req.headers.get('x-signature'),
     query: url.search,
     body: JSON.stringify(body),
-    headers: Object.fromEntries(req.headers.entries())
+    headers: Object.fromEntries(req.headers.entries()),
+    hasToken: !!process.env.MP_ACCESS_TOKEN
   })
 
   if (eventType !== 'payment') {

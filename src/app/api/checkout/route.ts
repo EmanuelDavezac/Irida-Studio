@@ -147,10 +147,12 @@ export async function POST(req: NextRequest) {
         },
         auto_return: 'approved',
         statement_descriptor: 'IRIDA STUDIO',
-        notification_url: `${base}/api/webhook/mercadopago`,
+        notification_url: `${base.replace(/\/$/, '')}/api/webhook/mercadopago`,
         external_reference: orderId,
       },
     })
+
+    console.log('[Checkout] Preference created with notification_url:', `${base.replace(/\/$/, '')}/api/webhook/mercadopago`)
 
     return NextResponse.json({
       init_point: result.init_point,
