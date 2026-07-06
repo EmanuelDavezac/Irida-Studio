@@ -16,7 +16,7 @@ export default async function CategoriasPage() {
       { slug: 'emprendimiento', label: 'Emprendimiento' },
       { slug: 'albumes', label: 'Álbumes' },
       { slug: 'a-pintar', label: '¡A pintar!' },
-      { slug: 'bitacora', label: 'Bitácora · Anotador' },
+      { slug: 'bitacoras', label: 'Bitácora · Anotador' },
       { slug: 'hola-mundo', label: 'Hola mundo' },
     ]
     await prisma.category.createMany({ data: defaults, skipDuplicates: true })

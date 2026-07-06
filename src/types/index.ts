@@ -7,7 +7,7 @@ export type Category =
   | 'emprendimiento'
   | 'albumes'
   | 'a-pintar'
-  | 'bitacora'
+  | 'bitacoras'
   | 'hola-mundo'
 
 export const CATEGORY_LABELS: Record<Category, string> = {
@@ -19,7 +19,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   emprendimiento: 'Emprendimiento',
   albumes: 'Álbumes',
   'a-pintar': '¡A pintar!',
-  bitacora: 'Bitácora · Anotador',
+  bitacoras: 'Bitácora · Anotador',
   'hola-mundo': 'Hola mundo',
 }
 

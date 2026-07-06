@@ -17,10 +17,12 @@ vi.mock('@/lib/prisma', () => ({
 const getMock = vi.fn()
 vi.mock('mercadopago', () => {
   return {
-    default: vi.fn().mockImplementation(() => ({})),
-    Payment: vi.fn().mockImplementation(() => ({
-      get: getMock,
-    })),
+    default: vi.fn().mockImplementation(function() { return {} }),
+    Payment: vi.fn().mockImplementation(function() {
+      return {
+        get: getMock,
+      }
+    }),
   }
 })
 
