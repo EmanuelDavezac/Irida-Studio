@@ -73,7 +73,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Info */}
         <div className="p-4">
           <p className="text-xs text-muted-foreground mb-1 font-sans">
-            {CATEGORY_LABELS[product.category]}
+            {product.categoryLabel ?? CATEGORY_LABELS[product.category] ?? product.category}
           </p>
           <h3 className="font-serif text-base text-foreground leading-snug mb-2">
             {product.name}

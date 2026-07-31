@@ -1,16 +1,6 @@
-export type Category =
-  | 'stickers'
-  | 'agenditas'
-  | 'cumpleanos'
-  | 'fotitos'
-  | 'llaveros'
-  | 'emprendimiento'
-  | 'albumes'
-  | 'a-pintar'
-  | 'bitacoras'
-  | 'hola-mundo'
+export type Category = string
 
-export const CATEGORY_LABELS: Record<Category, string> = {
+export const CATEGORY_LABELS: Record<string, string> = {
   stickers: 'Stickers',
   agenditas: 'Agenditas',
   cumpleanos: 'Cumpleaños',
@@ -37,6 +27,7 @@ export interface Product {
   shortDescription: string
   description: string
   category: Category
+  categoryLabel?: string
   images: string[]
   featured: boolean
   variants?: Variant[]

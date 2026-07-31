@@ -3,11 +3,15 @@ import Link from 'next/link'
 import { Edit, Trash2, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import AdminDeleteButton from './AdminDeleteButton'
-import { CATEGORY_LABELS } from '@/types'
-import type { Category } from '@/types'
+
 
 export default async function AdminPage() {
-  const products = await prisma.product.findMany({ orderBy: { createdAt: 'desc' } })
+  const [products, categories] = await Promise.all([
+    prisma.product.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.category.findMany({ orderBy: { createdAt: 'asc' } }),
+  ])
+
+  const categoryLabelsMap = Object.fromEntries(categories.map((c) => [c.slug, c.label]))
 
   return (
     <div>
@@ -48,7 +52,7 @@ export default async function AdminPage() {
                   </div>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  {CATEGORY_LABELS[p.category as Category] ?? p.category}
+                  {categoryLabelsMap[p.category] ?? p.category}
                 </td>
                 <td className="px-4 py-3 text-foreground">
                   {p.price ? `$${p.price.toLocaleString('es-AR')}` : '—'}

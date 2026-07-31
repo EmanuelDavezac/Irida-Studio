@@ -9,19 +9,24 @@ import { CATEGORY_LABELS } from '@/types'
 import ProductCard from '@/components/products/ProductCard'
 import { cn } from '@/lib/utils'
 
+interface CategoryOption {
+  slug: string
+  label: string
+}
+
 interface CatalogClientProps {
   products: Product[]
   initialCategory?: Category
+  categories: CategoryOption[]
 }
 
 const ALL = 'todos' as const
 type FilterValue = Category | typeof ALL
 
-const categories = Object.entries(CATEGORY_LABELS) as [Category, string][]
-
 export default function CatalogClient({
   products,
   initialCategory,
+  categories,
 }: CatalogClientProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -53,7 +58,7 @@ export default function CatalogClient({
             active={active === ALL}
             onClick={() => handleFilter(ALL)}
           />
-          {categories.map(([slug, label]) => (
+          {categories.map(({ slug, label }) => (
             <FilterPill
               key={slug}
               label={label}

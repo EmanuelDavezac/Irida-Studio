@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getAllProducts } from '@/lib/products'
+import { getAllProducts, getAllCategories } from '@/lib/products'
 import CatalogClient from './CatalogClient'
 import type { Category } from '@/types'
 
@@ -15,7 +15,10 @@ interface TiendaPageProps {
 
 export default async function TiendaPage({ searchParams }: TiendaPageProps) {
   const { categoria } = await searchParams
-  const products = await getAllProducts()
+  const [products, categories] = await Promise.all([
+    getAllProducts(),
+    getAllCategories(),
+  ])
 
   return (
     <div className="min-h-screen bg-background">
@@ -32,6 +35,7 @@ export default async function TiendaPage({ searchParams }: TiendaPageProps) {
         <CatalogClient
           products={products}
           initialCategory={categoria as Category | undefined}
+          categories={categories}
         />
       </div>
     </div>

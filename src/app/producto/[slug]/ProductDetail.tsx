@@ -198,7 +198,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         {/* Info block */}
         <section className="px-[22px] pt-6 pb-[18px] lg:pt-10">
           <IriEyebrow>
-            {CATEGORY_LABELS[product.category]} · Colección Irida
+            {product.categoryLabel ?? CATEGORY_LABELS[product.category] ?? product.category} · Colección Irida
           </IriEyebrow>
 
           <h1
