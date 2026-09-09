@@ -83,8 +83,24 @@ export default function Footer({ minimal = false }: FooterProps) {
       </div>
 
       {!minimal && (
-        <div className="mt-7 pt-5 border-t border-ir-cream/[0.12] text-[10px] text-ir-cream/40 tracking-[0.1em]">
-          © 2026 IRIDA · Diseñado con amor
+        <div className="mt-7 pt-5 border-t border-ir-cream/[0.12] flex flex-col gap-1.5 text-[10px] text-ir-cream/40 tracking-[0.1em]">
+          <p>© 2026 IRIDA · Diseñado con amor</p>
+          <p>
+            Desarrollado por{' '}
+            <a
+              href="https://instagram.com/ema_davezac"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-ir-cream/60 hover:text-ir-cream transition-colors"
+            >
+              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1">
+                <rect x="0.5" y="0.5" width="11" height="11" rx="2.5" />
+                <circle cx="6" cy="6" r="2.4" />
+                <circle cx="9.2" cy="2.8" r="0.5" fill="currentColor" />
+              </svg>
+              @ema_davezac
+            </a>
+          </p>
         </div>
       )}
     </footer>
