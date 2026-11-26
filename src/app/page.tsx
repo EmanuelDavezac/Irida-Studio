@@ -15,7 +15,7 @@ import {
   type Tone,
 } from '@/components/products/placeholders'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 export const metadata: Metadata = {
   title: 'Irida Studio — Papelería y diseño',
