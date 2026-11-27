@@ -15,7 +15,7 @@ import {
   type Tone,
 } from '@/components/products/placeholders'
 
-export const revalidate = 300
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Irida Studio — Papelería y diseño',

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -10,6 +11,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const { id } = await params
   await prisma.category.delete({ where: { id } })
+  revalidatePath('/')
   return NextResponse.json({ ok: true })
 }
 
@@ -27,5 +29,6 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     where: { id },
     data: { label: label.trim(), ...(image !== undefined && { image: image || null }) },
   })
+  revalidatePath('/')
   return NextResponse.json(category)
 }

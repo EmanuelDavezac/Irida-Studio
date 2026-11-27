@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
 
   try {
     const category = await prisma.category.create({ data: { slug: slugNormalized, label: label.trim() } })
+    revalidatePath('/')
     return NextResponse.json(category, { status: 201 })
   } catch {
     return NextResponse.json({ error: 'El slug ya existe' }, { status: 409 })
